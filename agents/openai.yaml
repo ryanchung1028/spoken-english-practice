@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spoken English Practice"
+  short_description: "个性化设计英语口语课程、语音练习流程与可选打卡网站"
+  default_prompt: "Use $spoken-english-practice to create a personalized spoken-English practice system after confirming my needs."
