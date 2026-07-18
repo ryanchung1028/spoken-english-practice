@@ -11,6 +11,7 @@ Read this reference only when the confirmed intake includes a website or a reusa
 5. macOS launch behavior
 6. Windows launch behavior
 7. Engineering and verification
+8. Curriculum extension and migration
 
 ## Decide the deliverable
 
@@ -71,6 +72,8 @@ For JSON export, include a schema identifier, version, export timestamp, and rec
 5. warn that a valid import will replace rather than merge records;
 6. require confirmation before replacement.
 
+Include `curriculumId`, `curriculumVersion`, `curriculumTotalDays`, and `baseTotalDays` in new exports. Continue accepting older valid backups that predate these metadata fields. Reject a backup only when present metadata proves that it belongs to a different curriculum or a structurally newer curriculum the current site cannot understand.
+
 Escape user notes before inserting them into HTML.
 
 ## macOS launch behavior
@@ -129,3 +132,18 @@ Test at least:
 12. the confirmed operating-system launcher works as described.
 
 Run available unit tests, static checks, and production build. If browser testing is possible, use an isolated browser state so validation does not overwrite the learner's real records.
+
+## Curriculum extension and migration
+
+When the course grows after launch, read [continuation-protocol.md](continuation-protocol.md) and follow these rules:
+
+1. Export a learner backup before changing curriculum data or storage logic.
+2. Keep the existing localStorage key unless an explicit, tested migration requires a new key.
+3. Preserve every old day ID, its meaning, and its global number. Append new IDs only after the last existing global day.
+4. Build stage cards and stage progress from curriculum metadata rather than hard-coding two stages or a fixed total.
+5. Derive the denominator from the current manifest. If the total grows, explain that the percentage may decrease even though no completed work was lost.
+6. Keep the original plan visible as a base milestone. For example, show “Base plan 120/120 complete” separately from “Extension 4/30” when applicable.
+7. Add curriculum metadata to new JSON exports without making it mandatory in old backups.
+8. Import old valid backups by matching their stable day IDs; newly appended days simply remain unfinished.
+9. Reject cross-curriculum backups when a present `curriculumId` does not match. Reject backups from a higher curriculum version when their records cannot be interpreted safely.
+10. Test a real migration fixture containing old records before handoff. Confirm that old completion dates, duration, difficulty, and notes are unchanged after the curriculum expands.

@@ -1,18 +1,28 @@
 ---
 name: spoken-english-practice
-description: Design and produce personalized spoken-English practice systems, including needs intake, staged curricula, voice-AI coaching prompts, source-grounded daily exercises, and optional local check-in websites for macOS or Windows. Use when a user wants to plan, create, adapt, or implement a multi-day English speaking course, daily oral-practice materials, an AI speaking-coach workflow, progress tracking, or a speaking-practice website. Always confirm the user's background, schedule, difficulty, content ratio, material sources, website choice, and operating system before producing final deliverables.
+description: Design, revise, extend, and implement personalized spoken-English practice systems, including needs intake, staged curricula, voice-AI coaching prompts, source-grounded daily exercises, machine-readable curriculum manifests, and optional local check-in websites for macOS or Windows. Use when a user wants to create a multi-day speaking course, continue beyond an existing plan such as Day 120, revise selected days without losing progress, migrate an existing speaking curriculum or tracker, or build daily oral-practice materials, an AI speaking-coach workflow, progress tracking, or a speaking-practice website. Always confirm the user's background, schedule, difficulty, content ratio, material sources, website choice, and operating system before producing final deliverables.
 ---
 
 # Spoken English Practice
 
 Build a speaking-practice system around the learner's real environment instead of imposing a fixed 120-day, 30-minute, or 7:3 plan.
 
+## Identify the operation mode
+
+Before the intake, classify the request as one of three modes and tell the user which mode appears to apply:
+
+1. **Create:** no usable curriculum exists, so design a new one.
+2. **Revise:** an existing curriculum remains the same length, but selected settings, days, prompts, or website behavior need correction.
+3. **Extend:** new course days or stages will be appended after an existing curriculum. Never regenerate the existing course as a substitute for an extension.
+
+If an existing curriculum, manifest, voice prompt, backup, or website is mentioned, ask the user to provide it or identify its path. Read [continuation-protocol.md](references/continuation-protocol.md) completely for Revise or Extend mode before changing deliverables. When files disagree, use the manifest as the structural index, the curriculum as the instructional source, and actual learner records as the progress source; report the conflict instead of guessing.
+
 ## Start with five required questions
 
 Do not draft the final curriculum, coaching prompt, or website before completing this intake. Ask the questions in the user's language and keep the numbered structure visible.
 
-1. **Application context:** In what environment will you use spoken English? What personal, academic, or professional needs should the plan serve? What speaking problems matter most? For example: daily life abroad, sociology seminars, workplace meetings, travel, or an examination.
-2. **Plan settings:** How many course days do you want, how many minutes per day, and what starting difficulty and later progression should be used? What daily content ratio do you want? Name the categories as well as the ratio, for example daily-life English : sociology/academic English = 7:3.
+1. **Application context:** In what environment will you use spoken English? What personal, academic, or professional needs should the plan serve? What speaking problems matter most? For example: daily life abroad, sociology seminars, workplace meetings, travel, or an examination. In Revise or Extend mode, ask what has changed since the existing plan was created.
+2. **Plan settings:** How many course days do you want, how many minutes per day, and what starting difficulty and later progression should be used? What daily content ratio do you want? Name the categories as well as the ratio, for example daily-life English : sociology/academic English = 7:3. In Extend mode, distinguish **additional days** from the **new cumulative total** and confirm both.
 3. **Material sources:** Will you provide questions, provide source materials, ask AI to design everything, or use a mixture? If you have materials, ask the user to attach them or identify their locations. Ask whether outside research is allowed when the supplied sources are incomplete.
 4. **Check-in website:** Do you need a simple progress website? If yes, ask whether the user wants the AI to build it now or only produce a reusable website-building prompt, and confirm any essential tracking fields.
 5. **Computer system:** Will the materials and optional website be used on Windows or macOS? If both are needed, support both explicitly.
@@ -44,9 +54,10 @@ Produce:
 2. A staged curriculum covering exactly the confirmed number of course days.
 3. Concrete daily speaking tasks that fit the confirmed time, difficulty, ratio, context, and sources.
 4. A standalone voice-AI execution prompt that explains the interaction loop, feedback boundaries, progress state, pausing, review, and completion rules.
-5. A short verification report stating what was checked and what remains uncertain.
+5. A `curriculum-manifest.json` that records curriculum identity, version, stage ranges, stable day IDs, global numbering, and extension history.
+6. A short verification report stating what was checked and what remains uncertain.
 
-If filesystem access is available and the user requests files, create readable Markdown files in the working directory. Use descriptive filenames such as `<days>-Day_Spoken_English_Curriculum.md` and `Voice_AI_Speaking_Coach_Prompt.md`. Otherwise, provide complete reusable artifacts in the response.
+If filesystem access is available and the user requests files, create readable Markdown files in the working directory. Use descriptive filenames such as `<days>-Day_Spoken_English_Curriculum.md`, `Voice_AI_Speaking_Coach_Prompt.md`, and `curriculum-manifest.json`. Otherwise, provide complete reusable artifacts in the response. In Revise or Extend mode, preserve the existing filenames when practical and create a backup or use version control before overwriting material.
 
 ### User-material path
 
@@ -82,6 +93,8 @@ Apply these rules across all variants:
 8. Allow natural paraphrases during repetition. Do not require word-for-word memorization unless the user explicitly chooses it.
 9. Keep academic claims cautious. Distinguish association from causation, evidence from interpretation, and source claims from the learner's view.
 10. Do not promise a CEFR result, fluency level, admission outcome, or learning effect that the plan itself cannot establish.
+11. Treat stable day IDs and completed learner records as immutable history. Corrections may update instructional text, but must not silently reassign an old ID to a different course day.
+12. Continue by appending new days and stages. Never renumber an existing global day merely to make a revised outline look cleaner.
 
 ## Explain potentially confusing concepts
 
@@ -109,6 +122,7 @@ Check the final work against the confirmed requirements:
 6. Test the voice prompt's first-use, resume, pause, repetition, help, stage-change, and final-day behavior.
 7. If a website was built, run its available tests, static checks, and production build; verify persistence, the first unfinished task, streak rules, editing, reset, export, import, responsive layout, and OS-specific launch flow.
 8. Report validation truthfully. State untested items explicitly.
+9. Run `scripts/validate_curriculum.py` against every new or revised manifest. For an extension, also run `scripts/validate_extension.py` against the old and new manifests; do not hand off an extension that fails append-only validation.
 
 ## Handoff format
 

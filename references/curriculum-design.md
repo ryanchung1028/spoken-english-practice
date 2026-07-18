@@ -13,6 +13,7 @@ Use this reference only after the learner confirms the intake summary.
 7. Write the curriculum
 8. Write the voice-AI prompt
 9. Run quality checks
+10. Produce the curriculum manifest
 
 ## 1. Interpret the confirmed settings
 
@@ -187,7 +188,7 @@ Make the prompt standalone. Define:
 A useful generic state contains:
 
 ```text
-PRACTICE_STATE={"stage":"...","stage_day":1,"global_day":1,"last_completed_day":0,"current_item":"T1","status":"ready","review_bank":[]}
+PRACTICE_STATE={"curriculum_id":"spoken-english-<stable-id>","curriculum_version":1,"total_days":120,"stage":"...","stage_day":1,"global_day":1,"last_completed_global_day":0,"current_item":"T1","status":"ready","completed_day_ids":[],"review_bank":[]}
 ```
 
 Do not claim persistent memory when the target voice platform does not provide it. Ask the learner to retain and paste the state in a new session when necessary.
@@ -206,3 +207,47 @@ Before handoff, verify:
 - consistency between curriculum and voice prompt;
 - clear boundaries for pronunciation and factual verification;
 - no unsupported citations, claims, or learner biography.
+
+## 10. Produce the curriculum manifest
+
+Create `curriculum-manifest.json` beside the curriculum. It is the structural source of truth used to count days, preserve identity, validate extensions, and update an optional website. Use this minimum shape:
+
+```json
+{
+  "schema": "spoken-english-curriculum",
+  "curriculum_id": "spoken-english-stable-id",
+  "curriculum_version": 1,
+  "base_total_days": 120,
+  "current_total_days": 120,
+  "stages": [
+    {
+      "id": "beginner",
+      "label": "Beginner",
+      "start_global_day": 1,
+      "end_global_day": 60,
+      "day_count": 60
+    }
+  ],
+  "days": [
+    {
+      "id": "beginner-01",
+      "stage_id": "beginner",
+      "stage_day": 1,
+      "global_day": 1,
+      "title": "Self-introduction and arrival"
+    }
+  ],
+  "extensions": []
+}
+```
+
+Requirements:
+
+1. Keep `curriculum_id` stable for the lifetime of one learning route.
+2. Increase `curriculum_version` whenever the structure or instructional content changes.
+3. Keep `base_total_days` unchanged after the original plan is accepted.
+4. Make `current_total_days` equal the exact number of entries in `days`.
+5. Use unique, deterministic day and stage IDs. Never recycle or rename an ID after learner records may exist.
+6. Keep `days` in continuous `global_day` order starting at 1.
+7. Record each appended block in `extensions` with its version, added global-day range, purpose, and source basis.
+8. Do not place learner notes, audio, scores, or personal progress inside the curriculum manifest.
